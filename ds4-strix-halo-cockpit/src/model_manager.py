@@ -54,8 +54,11 @@ def save_server_settings(settings: dict) -> bool:
         try:
             with open(CONFIG_FILE, "r") as f:
                 conf = json.load(f)
-        except Exception:
-            pass
+        except Exception as e:
+            # Refuse to overwrite an unreadable file: it would drop other
+            # keys such as models_dir.
+            print(f"Error reading config: {e}")
+            return False
 
     conf["server_settings"] = settings
     try:

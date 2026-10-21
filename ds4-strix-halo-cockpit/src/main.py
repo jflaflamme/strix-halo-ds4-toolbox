@@ -428,10 +428,11 @@ class Ds4CockpitApp(App):
         restore = getattr(self, "_pending_server_restore", None)
         if restore:
             saved_role = restore.get("role", "")
-            if saved_role and saved_role != event.value:
+            sel_role = self.query_one("#sel_role", SearchableSelect)
+            if saved_role and saved_role != event.value and sel_role.has_option(saved_role):
                 # Switch to the saved role; the overlay runs when that
                 # Changed event lands back in this handler.
-                self.query_one("#sel_role", SearchableSelect).value = saved_role
+                sel_role.value = saved_role
             else:
                 self._pending_server_restore = None
                 self._restore_server_settings(restore)
@@ -494,8 +495,9 @@ class Ds4CockpitApp(App):
                 self.query_one(widget_id, Input).value = str(saved[key])
 
         def set_switch(widget_id: str, key: str):
-            if key in saved:
-                self.query_one(widget_id, Switch).value = bool(saved[key])
+            # Only real JSON booleans: bool("false") would be True.
+            if isinstance(saved.get(key), bool):
+                self.query_one(widget_id, Switch).value = saved[key]
 
         def set_select(widget_id: str, key: str):
             sel = self.query_one(widget_id, SearchableSelect)
